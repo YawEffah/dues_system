@@ -1,0 +1,124 @@
+{% extends 'payments/base.html' %}
+
+{% block title %}Payment History | Departmental Dues System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="mb-0">
+                <i class="bi bi-clock-history me-2"></i>Payment History
+            </h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'payments:payment_page' %}">Pay Dues</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Payment History</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white border-bottom-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Your Payment Records</h5>
+                <span class="badge custom-btn">
+                    {{ payments.count }} record{{ payments.count|pluralize }}
+                </span>
+            </div>
+        </div>
+
+        {% if payments %}
+        <div class="table-responsive main-table-wrap custom-container-wrap">
+            <table class="table custom-table mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>S/N</th>
+                        <th>Academic Year</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th >Reference</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <strong>{{ payment.due.academic_year }}</strong>
+                            <div class="text-muted small">{{ payment.due.department.name }}</div>
+                        </td>
+                        <td>
+                            &#8373;{{ payment.amount_paid|floatformat:2 }}
+                        </td>
+                        <td>
+                            {{ payment.payment_date|date:"M d, Y" }}
+                            <div class="text-muted small">{{ payment.payment_date|date:"h:i A" }}</div>
+                        </td>
+                         <td>
+                            {{ payment.transaction_reference }}
+                        </td>
+                        <td>
+                            {% if payment.status == 'completed' %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i> Completed
+                                </span>
+                            {% elif payment.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-hourglass me-1"></i> Pending
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle me-1"></i> Failed
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer bg-white border-top-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small">
+                        Showing {{ payments.count }} payment{{ payments.count|pluralize }}
+                    </span>
+                </div>
+                <div>
+                    <a href="{% url 'payments:payment_page' %}" class="btn custom-btn">
+                        <i class="bi bi-plus-circle me-1"></i> Make New Payment
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card-body text-center py-5">
+            <div class="mb-3">
+                <i class="bi bi-wallet2 text-muted" style="font-size: 3rem;"></i>
+            </div>
+            <h5 class="text-muted">No payment records found</h5>
+            <p class="text-muted">You haven't made any payments yet</p>
+            <a href="{% url 'payments:payment_page' %}" class="btn custom-btn mt-3">
+                <i class="bi bi-credit-card me-1"></i> Pay Dues Now
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-hover tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+    .badge {
+        padding: 0.35em 0.65em;
+        font-size: 0.875em;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends 'payments/base.html' %}
+
+{% block title %}Manage Dues | Departmental Dues System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="mb-0">
+                <i class="bi bi-cash-stack me-2"></i>Manage Departmental Dues
+            </h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'payments:dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Dues</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Current Dues</h5>
+            <a href="{% url 'payments:due_create' %}" class="btn btn-sm custom-btn">
+                <i class="bi bi-plus-circle"></i> Add New Due
+            </a>
+        </div>
+        <div class="card-body p-0">
+            {% if dues %}
+            <div class="table-responsive main-table-wrap custom-container-wrap">
+                <table class="table custom-table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Academic Year</th>
+                            <th>Amount</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for due in dues %}
+                        <tr>
+                            <td>
+                                <strong>{{ due.academic_year }}</strong>
+                                {% if due.description %}
+                                <div class="text-muted small">{{ due.description }}</div>
+                                {% endif %}
+                            </td>
+                            <td>&#8373;{{ due.amount|floatformat:2 }}</td>
+                            <td>{{ due.due_date|date:"M d, Y" }}</td>
+                            <td>
+                                {% if due.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'payments:due_update' due.pk %}" 
+                                       class="btn btn-outline-primary" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'payments:due_delete' due.pk %}" 
+                                       class="btn btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-cash-stack text-muted" style="font-size: 3rem;"></i>
+                <h5 class="text-muted mt-3">No dues configured</h5>
+                <p class="text-muted">Add a new due to get started</p>
+                <a href="{% url 'payments:due_create' %}" class="btn btn-primary mt-3">
+                    <i class="bi bi-plus-circle"></i> Create First Due
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Current Year Summary -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">{{ current_year }} Summary</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <canvas id="duesChart" height="200"></canvas>
+                </div>
+                <div class="col-md-6">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <th>Active Dues</th>
+                                    <td>{{ dues|length }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Expected</th>
+                                    <td>&#8373;{{ total_expected|default:"0.00" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Collected</th>
+                                    <td>&#8373;{{ total_collected|default:"0.00" }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Dues status chart
+const ctx = document.getElementById('duesChart').getContext('2d');
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Paid', 'Pending', 'Unpaid'],
+        datasets: [{
+            data: [65, 15, 20],
+            backgroundColor: [
+                '#28a745',
+                '#ffc107',
+                '#dc3545'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+</script>
+{% endblock %}

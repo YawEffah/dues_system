@@ -1,0 +1,35 @@
+{% extends 'payments/base.html' %}
+
+{% block title %}Delete Due | Departmental Dues System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="card-title mb-0">Confirm Deletion</h3>
+                </div>
+                <div class="card-body">
+                    <p>Are you sure you want to delete this due?</p>
+                    <div class="alert alert-warning">
+                        <strong>{{ due.academic_year }}</strong> - &#8373;{{ due.amount|floatformat:2 }}
+                        {% if due.description %}<br>{{ due.description }}{% endif %}
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Confirm Delete
+                            </button>
+                            <a href="{% url 'payments:dues_list' %}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
